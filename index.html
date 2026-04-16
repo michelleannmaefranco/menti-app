@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏆 MentiGames - Live Quiz System</title>
+
+<style>
+body{
+ margin:0;
+ font-family:Arial;
+ background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+ color:white;
+ text-align:center;
+}
+
+.container{max-width:850px;margin:auto;padding:20px}
+
+.card{
+ background:rgba(255,255,255,0.10);
+ padding:20px;
+ margin-top:15px;
+ border-radius:20px;
+ backdrop-filter:blur(12px);
+ animation:fadeIn .4s ease;
+}
+
+.hidden{display:none}
+
+input,button,select{
+ width:90%;
+ padding:12px;
+ margin:8px;
+ border-radius:12px;
+ border:none;
+}
+
+button{
+ background:#ffcc00;
+ font-weight:bold;
+ cursor:pointer;
+ transition:.2s;
+}
+button:hover{transform:scale(1.05)}
+
+.timer{
+ font-size:30px;
+ color:#ff3b3b;
+ animation:pulse 1s infinite;
+}
+@keyframes pulse{50%{transform:scale(1.15)}}
+
+.option{
+ padding:15px;
+ margin:10px;
+ border-radius:15px;
+ font-size:18px;
+ font-weight:bold;
+ cursor:pointer;
+ transition:.2s;
+}
+.option:hover{transform:scale(1.05)}
+.a{background:#ff4d4d}
+.b{background:#4da6ff}
+.c{background:#4dff88;color:black}
+.d{background:#ffcc00;color:black}
+.locked{pointer-events:none;opacity:.4}
+
+.confetti{
+ position:fixed;
+ width:10px;
+ height:10px;
+ top:-10px;
+ animation:fall 3s linear forwards;
+}
+@keyframes fall{
+ to{transform:translateY(100vh) rotate(360deg);opacity:0}
+}
+
+.shake{animation:shake .3s}
+@keyframes shake{
+ 0%{transform:translateX(0)}
+ 25%{transform:translateX(-10px)}
+ 50%{transform:translateX(10px)}
+ 100%{transform:translateX(0)}
+}
+
+.podium{
+ display:flex;
+ justify-content:center;
+ gap:10px;
+ margin-top:20px;
+}
+.pod{
+ width:120px;
+ padding:10px;
+ border-radius:15px;
+ background:rgba(255,255,255,0.15);
+}
+.p1{background:gold;color:black}
+.p2{background:silver;color:black}
+.p3{background:#cd7f32;color:black}
+
+@keyframes fadeIn{
+ from{opacity:0;transform:translateY(10px)}
+ to{opacity:1;transform:translateY(0)}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>🏆 MENTIGAMES LIVE</h1>
+
+<div id="login" class="card">
+<select id="role">
+<option value="teacher">Teacher</option>
+<option value="student">Student</option>
+</select>
+<input id="name" placeholder="Enter Name">
+<button onclick="start()">Start</button>
+</div>
+
+<div id="teacher" class="card hidden">
+<h2>👨‍🏫 Teacher Control Room</h2>
+<input id="q" placeholder="Question">
+<input id="A" placeholder="A">
+<input id="B" placeholder="B">
+<input id="C" placeholder="C">
+<input id="D" placeholder="D">
+<input id="correct" placeholder="Correct (A/B/C/D)">
+<button onclick="createRoom()">Create Game</button>
+<p>PIN: <b id="pin"></b></p>
+<button onclick="sendQ()">Send Question</button>
+<button onclick="nextRound()">Next Round</button>
+</div>
+
+<div id="student" class="card hidden">
+<h2>📱 Join Game</h2>
+<input id="joinPin" placeholder="Enter PIN">
+<button onclick="join()">Join</button>
+</div>
+
+<div id="game" class="card hidden">
+<h2 id="question"></h2>
+<div class="timer">⏱ <span id="time">10</span></div>
+
+<div class="option a" onclick="answer('A')">A</div>
+<div class="option b" onclick="answer('B')">B</div>
+<div class="option c" onclick="answer('C')">C</div>
+<div class="option d" onclick="answer('D')">D</div>
+</div>
+
+<div id="podium" class="card hidden">
+<h2>🏆 WINNERS</h2>
+<div class="podium" id="podiumBox"></div>
+</div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase
